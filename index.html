@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waiting room · Study 30</title>
+<meta name="description" content="Waiting Room: two clocks moving in opposite directions, alongside a chronological field of public political and legislative references.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'DSEG7';src:url('https://cdn.jsdelivr.net/npm/dseg@0.46.0/fonts/DSEG7-Classic/DSEG7Classic-Regular.woff2') format('woff2');font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#F4F4F4,#0E0E0E);--card:light-dark(#FFFFFF,#161616);--ink:light-dark(#000000,#F2F2F2);--soft:light-dark(#5E5E5E,#A0A0A0);--rule:light-dark(#9A9A9A,#5A5A5A);--line:light-dark(#E6E6E6,#2A2A2A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+#feed:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{padding:clamp(10px,1.6vw,20px) clamp(10px,3.2vw,46px)}
+.card{position:relative;background:var(--card);min-height:calc(100vh - 40px);padding:clamp(24px,3vw,44px) clamp(18px,4.3vw,62px) 28px;display:flex;flex-direction:column}
+.title{font-size:13px}
+.notice{font-size:11px;color:var(--soft);margin:5px 0 0;line-height:1.5}
+.clocks{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:56px clamp(24px,5vw,100px);padding:56px 0}
+.clock{display:flex;flex-direction:column;align-items:center;gap:22px}
+.digits{font-family:'DSEG7','Courier New',monospace;font-size:clamp(18px,2.15vw,28px);letter-spacing:.025em;font-variant-numeric:tabular-nums;white-space:nowrap;display:grid;grid-template-columns:repeat(5,max-content max-content) max-content;align-items:start;justify-content:center}
+.digits .digit-group{display:flex;flex-direction:column;align-items:center;gap:4px}
+.digits .digit-value,.digits .digit-separator{line-height:1.5}
+
+/* The tonal gradient is in the duration, not the room. */
+.digits .unit-0{color:light-dark(#b8b8b8,#606060)}
+.digits .unit-1{color:light-dark(#999999,#747474)}
+.digits .unit-2{color:light-dark(#777777,#909090)}
+.digits .unit-3{color:light-dark(#555555,#aeaeae)}
+.digits .unit-4{color:light-dark(#333333,#d0d0d0)}
+.digits .unit-5{color:light-dark(#111111,#f2f2f2)}
+.label{font-size:12px}
+.clockunit{font-family:'Plus Jakarta Sans',system-ui,sans-serif;font-size:9px;color:var(--soft);letter-spacing:.06em;text-align:center;line-height:1.4}
+@media(max-width:480px){.digits{font-size:clamp(15px,4.5vw,21px)}.clockunit{font-size:8px;letter-spacing:0}}
+</style>
+<div class="wrap">
+<main class="card">
+<div class="title">WAITING ROOM</div>
+<div class="notice">Counting will be discontinued upon acquisition of membership. Termination does not constitute the recovery of time.</div>
+<span class="notice" style="margin-top:4px;font-size:10px">Projected termination date: 01 JUL 2029</span>
+
+<div class="clocks">
+<div class="clock"><span class="digits" id="acc" aria-live="off">00:00:00:00:00:00</span><span class="label">LEGIBLE TIME</span></div>
+<div class="clock"><span class="digits" id="rem" aria-live="off">00:00:00:00:00:00</span><span class="label">OUTSTANDING TIME</span></div>
+</div>
+
+<style>
+#feed{font-size:12px;height:var(--feed-height,78px);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;margin-bottom:20px;display:flex;flex-direction:column;gap:14px}
+#feed::-webkit-scrollbar{display:none}
+.row{position:relative;display:flex;align-items:baseline;gap:12px;scroll-snap-align:start;line-height:17px;flex:0 0 auto;min-height:var(--update-height,0px)}
+.tick{flex:0 0 32px;align-self:stretch;display:block;pointer-events:auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#feed.dragging-scale{scroll-snap-type:none;scroll-behavior:auto;cursor:grabbing;user-select:none;-webkit-user-select:none}
+#feed.dragging-scale .tick{cursor:grabbing}
+.tick i{position:absolute;left:0;display:block;height:1px;background:var(--ink);width:18px;opacity:.55}
+.tick .major{top:8px;width:32px;opacity:.85}
+.tick .minor1{top:calc(25% + 11.5px)}
+.tick .minor2{top:calc(50% + 15px)}
+.tick .minor3{top:calc(75% + 18.5px)}
+.row:last-child .tick i:not(.major){display:none}
+.when{flex:0 0 auto;white-space:nowrap}
+.text{flex:1 1 auto}
+.place .when{font-weight:700}
+@media(max-width:640px){.row{flex-wrap:wrap;gap:4px 10px}.text{flex-basis:100%;padding-left:42px}}
+.foot{border-top:1px solid var(--rule);padding-top:22px}
+.row a{color:inherit}
+</style>
+<div id="feed" tabindex="0" aria-label="Dated public references, newest first. Scroll or drag the graduated scale for more."></div>
+<div class="foot" aria-hidden="true"></div>
+</main>
+</div>
+
+<script>
+{
+const LEFT = Date.UTC(2002, 7, 15), OATH = Date.UTC(2029, 6, 1);
+const RESIDENCE = Date.UTC(2024, 10, 1, 4);
+// Legible time retains the accelerated reversal from 15 December 2026
+// to the provisional membership endpoint. The two rates are independent.
+const REVERSAL = Date.UTC(2026, 11, 15, 5);
+const reversalCursor = now => {
+  const fraction = Math.max(0, Math.min(1, (now - REVERSAL) / (OATH - REVERSAL)));
+  return LEFT + Math.round((REVERSAL - LEFT) / 1000 * (1 - fraction)) * 1000;
+};
+
+const publicRows=[{"country":"US","date":"11 Dec 2026","title":"The administration asks the Supreme Court to halt humanitarian protections for Venezuelans."},{"country":"US","date":"9 Dec 2026","title":"The Supreme Court hears arguments on deporting people to third countries where they have no ties."},{"country":"US","date":"Oct 2026","title":"Immigration judges order 9,899 voluntary departures, the most in 30 years of records."},{"country":"US","date":"2026","title":"Naturalization applicants may get visits asking neighbors and co-workers about their lives."},{"country":"US","date":"20 Oct 2025","title":"New naturalization civics test: up to 20 questions from 128, 12 correct to pass."},{"country":"US","date":"1 Apr 2024","title":"Naturalization application fee schedule (paper and online)."},{"country":"US","date":"1 Apr 2024","title":"Green card application fee, adjustment of status."},{"country":"UK","date":"31 Mar 2009","title":"UK points-based system for students, Tier 4, comes into force. Student visa fee, from abroad."},{"country":"UK","date":"27 Nov 2008","title":"Fee to stay on after study, Tier 1 Post-Study Work, by post."},{"country":"UK","date":"2008","title":"Fee to stay longer as a student, by post."},{"country":"UK","date":"2005","title":"Fee to stay longer in the UK, by post, rises."},{"country":"UK","date":"1 Oct 2004","title":"Switching into work inside the UK limited to work permit holders, graduated students and a few others."},{"country":"UK","date":"2003","title":"Fees introduced to apply to stay longer, by post."},{"country":"UK","date":"23 Jul 2002","title":"Asylum seekers lose the right to ask for permission to work after six months."},{"country":"UK","date":"1 Jul 2002","title":"UK student visa fee."},{"date":"23 JAN 2019","title":"US recognition of Juan Guaidó; Maduro announces diplomatic rupture.","url":"https://www.govinfo.gov/content/pkg/DCPD-201900046/html/DCPD-201900046.htm","country":"US / Venezuela"},{"date":"24 JAN 2019","title":"Closure of Venezuelan embassy and consulates in the United States ordered.","country":"US / Venezuela"},{"date":"07 JUN 2019","title":"Publication of decree extending passport validity by five years.","url":"https://2017-2021.state.gov/the-united-states-supports-extension-of-validity-for-venezuelan-passports/index.html","country":"Venezuela","note":"Publication on 7 June 2019; signed on 21 May. Extension of validity, not issuance of a new passport."},{"date":"07 JUN 2019","title":"US recognition of extension.","url":"https://2017-2021.state.gov/the-united-states-supports-extension-of-validity-for-venezuelan-passports/index.html","country":"US"},{"date":"19 AUG 2019","title":"Canadian recognition of extension.","url":"https://www.canada.ca/en/immigration-refugees-citizenship/news/notices/venezuelan-passports.html","country":"Canada"},{"date":"05 FEB 2003","title":"Exchange Agreement No. 1. Establishment of foreign currency exchange controls.","url":"https://venezuela.justia.com/federales/decretos/decreto-n-2-302/gdoc/","country":"Venezuela"},{"date":"05 FEB 2003","title":"Presidential Decree No. 2,302. Creation of the Foreign Currency Administration Commission (CADIVI).","url":"https://venezuela.justia.com/federales/decretos/decreto-n-2-302/gdoc/","country":"Venezuela"},{"date":"09 MAR 2016","title":"Exchange Agreement No. 35. Restructuring of the foreign currency exchange system.","country":"Venezuela"},{"date":"06 JAN 2022","title":"Mexico publishes agreement reinstating visa requirements for Venezuelan nationals (effective 21 JAN 2022).","url":"https://sidof.segob.gob.mx/notas/docFuente/5640345","country":"Mexico","note":"Effective 15 days after publication."},{"date":"02 JAN 2023","title":"Mexican consular guidance documents visa exemptions for holders of US permanent residence.","url":"https://consulmex.sre.gob.mx/nuevayork/index.php/en/visas-foreigners","country":"Mexico","note":"Consular guidance covers qualifying visits; historical version not independently verified."},{"date":"14 FEB 2003","title":"Administrative Provision No. 006 · Article 3. Documentary requirements for foreign currency allocations to students abroad.","url":"https://gacetaoficial.org/2003-02-14-gaceta-37632","country":"Venezuela"},{"date":"23 JAN 1961","title":"Constitution of the Republic of Venezuela · Article 35.1. Nationality by territorial birth.","url":"https://www.cervantesvirtual.com/obra-visor/constitucion-de-la-republica-de-venezuela-23-enero-1961/html/9aebeaa3-486c-4947-8259-1ee86fedcaf1_2.html","country":"Venezuela"},{"date":"23 JAN 1961","title":"Article 39.1. Loss of nationality upon voluntary acquisition of another nationality.","url":"https://www.cervantesvirtual.com/obra-visor/constitucion-de-la-republica-de-venezuela-23-enero-1961/html/9aebeaa3-486c-4947-8259-1ee86fedcaf1_2.html","country":"Venezuela"},{"date":"26 JUL 1982","title":"Civil Code · Articles 464–466. Declaration and registration of birth.","url":"https://www.wipo.int/wipolex/es/text/500566","country":"Venezuela"},{"date":"15 DEC 1999","title":"Constitutional referendum.","country":"Venezuela"},{"date":"30 DEC 1999","title":"Constitution of the Bolivarian Republic of Venezuela · Article 1. Redenomination of the Republic.","url":"https://accesoalajusticia.org/constitucion-de-la-republica-bolivariana-de-venezuela/","country":"Venezuela","note":"Original constitution published in Gaceta 36.860; reprinted 24 March 2000."},{"date":"30 DEC 1999","title":"Articles 32, 34–35. Nationality by birth retained. Multiple nationality permitted. Deprivation of nationality by birth prohibited.","url":"https://constituteproject.org/constitution/Venezuela_2009?lang=es","country":"Venezuela","note":"Source is the 2009 constitutional revision."},{"date":"30 DEC 1999","title":"Articles 41 and 227. Exclusive Venezuelan nationality required for certain public offices, including the presidency.","url":"https://constituteproject.org/constitution/Venezuela_2009?lang=es","country":"Venezuela","note":"Source is the 2009 constitutional revision."},{"date":"07 AUG 2013","title":"Supreme Court · Ruling No. 1114. Electoral challenge concerning Nicolás Maduro’s nationality; allegations of Colombian nationality.","country":"Venezuela","note":"Allegations are disputed, not established fact. Original ruling not independently verified."},{"date":"12 APR 2016","title":"National Assembly requests evidence concerning Maduro’s nationality.","country":"Venezuela"},{"date":"28 OCT 2016","title":"Supreme Court · Ruling No. 907. Judicial confirmation of Venezuelan nationality and absence of another.","country":"Venezuela","note":"Records the court’s finding, not an independent determination."},{"date":"15 DEC 2016","title":"Supreme Court · Ruling No. 1144. Interpretation of presidential nationality requirements.","country":"Venezuela"},{"date":"31 JAN 2017","title":"Publication of Ruling No. 1144. Official Gazette No. 41,086.","country":"Venezuela"},{"date":"1994","title":"UK Immigration Rules · HC 395, paragraph 57. Academic acceptance and financial sufficiency for admission as a student.","url":"https://tribunalsdecisions.service.gov.uk/utiac/2007-ukait-50","country":"UK","note":"Historical rule versions remain to be verified."},{"date":"30 JUL 2000","title":"Immigration (Leave to Enter and Remain) Order 2000 · Article 13. Continuity of certain immigration permissions during travel abroad.","url":"https://www.legislation.gov.uk/uksi/2000/1161/article/13/made","country":"UK","note":"Historical version and scope remain to be verified."},{"date":"01 NOV 1979","title":"UK Government expenditure plans. Withdrawal of general subsidies for new overseas students.","country":"UK"},{"date":"01 SEP 1980","title":"Implementation of full-cost tuition policy for new overseas students, subject to exceptions.","country":"UK"},{"date":"01 JUL 1998","title":"Venezuelan accession to the Hague Apostille Convention.","url":"https://www.hcch.net/en/instruments/conventions/statustable/print/?cid=41","country":"Venezuela"},{"date":"16 MAR 1999","title":"Entry into force of the Hague Apostille Convention for Venezuela.","url":"https://www.hcch.net/en/instruments/conventions/statustable/print/?cid=41","country":"Venezuela"},{"date":"18 JUN 1999","title":"UK Government announces relaxation of employment restrictions for international students.","url":"https://publications.parliament.uk/pa/cm199899/cmhansrd/vo990618/text/90618w04.htm","country":"UK"},{"date":"21 JUN 1999","title":"International students no longer require separate Jobcentre authorization for permitted part-time and vacation employment.","url":"https://publications.parliament.uk/pa/cm199899/cmhansrd/vo990618/text/90618w04.htm","country":"UK","note":"Exact conditions remain subject to historical rules."},{"date":"10 JUN 2002","title":"Parliamentary debate on international student recruitment, employment rights, visa procedures and scholarships.","country":"UK"},{"date":"25 JUN 2002","title":"UK parliamentary statement. Overseas tuition fees determined by individual universities.","country":"UK"},{"date":"29 MAR 2017","title":"Peru · Regulation of Legislative Decree No. 1350, Migration Law. Migration categories and authorization to work.","url":"https://busquedas.elperuano.pe/dispositivo/NL/1502810-4","country":"Peru"},{"date":"09 JUL 2014","title":"Peru · Law No. 30220, University Law. Regulation of higher education.","url":"https://www.gob.pe/institucion/minedu/normas-legales/118482-30220","country":"Peru"},{"date":"29 NOV 2017","title":"SUNEDU and PRONABEC issue information on recognition of foreign degrees.","url":"https://www.gob.pe/institucion/sunedu/noticias/300241-sunedu-y-pronabec-informan-sobre-reconocimiento-de-grados-y-titulos-extranjeros","country":"Peru"},{"date":"2021 edition","title":"United States · 8 CFR § 214.2(f). F-1 student status and employment, including practical training.","url":"https://www.govinfo.gov/content/pkg/CFR-2021-title8-vol1/pdf/CFR-2021-title8-vol1-sec214-2.pdf","country":"US","note":"Source is the 2021 CFR edition."},{"date":"2015","title":"Peru · Ministerial Resolution No. 0633-2015-IN. Special permission for tourists and students to sign contracts.","url":"https://busquedas.elperuano.pe/api/visor_html/1301384-1","country":"Peru"},{"date":"2003–2016","title":"Venezuela · Foreign exchange control regime: CADIVI, CENCOEX, DIPRO / DICOM.","url":"https://www.sec.gov/Archives/edgar/data/103198/000119312517376486/d505622dex99d.htm","country":"Venezuela"},{"date":"14 APR 2014","title":"Venezuela · Decree No. 903. CADIVI wind-down and transition to CENCOEX.","url":"https://www.sec.gov/Archives/edgar/data/103198/000119312515333744/d83375dex99d.htm","country":"Venezuela"},{"date":"06 DEC 1998","title":"Hugo Chávez elected president of Venezuela.","url":"https://www.everycrsreport.com/reports/R43239.html","country":"Venezuela"},{"date":"05 MAR 2013","title":"Death of Hugo Chávez.","url":"https://www.everycrsreport.com/reports/R42989.html","country":"Venezuela"},{"date":"08 MAR 2013","title":"Nicolás Maduro assumes the interim presidency.","url":"https://www.everycrsreport.com/reports/R43239.html","country":"Venezuela"},{"date":"14 APR 2013","title":"Nicolás Maduro elected president of Venezuela.","url":"https://www.everycrsreport.com/reports/R43239.html","country":"Venezuela"},{"date":"20 JAN 2017","title":"Donald Trump assumes the presidency of the United States.","url":"https://www.govinfo.gov/app/details/DCPD-201700058","country":"US"},{"date":"07 OCT 2001","title":"Beginning of the US-led military intervention in Afghanistan, with UK participation.","url":"https://www.gov.uk/government/news/afghanistan-10-years-on","country":"Afghanistan / US / UK"},{"date":"12 OCT 2002","title":"UK, Afghanistan and UNHCR sign a tripartite voluntary repatriation agreement.","url":"https://www.unhcr.org/us/news/news-releases/afghanistan-uk-and-unhcr-sign-voluntary-repatriation-agreement","country":"UK / Afghanistan"},{"date":"11 MAR 2020","title":"WHO characterizes COVID-19 as a pandemic.","url":"https://www.who.int/news-room/speeches/item/who-director-general-s-opening-remarks-at-the-media-briefing-on-covid-19---11-march-2020","country":"Global"},{"date":"02 FEB 1999","title":"Hugo Chávez takes office as president of Venezuela.","url":"https://www.everycrsreport.com/reports/R40938.html","country":"Venezuela"},{"date":"2001","title":"Afghanistan is the leading country of origin of asylum applicants in 27 industrialized countries (UNHCR preliminary statistics).","url":"https://www.unhcr.org/uk/news/briefing-notes/unhcr-publishes-2001-asylum-trends-statistical-report","country":"Global"},{"date":"APR 2002","title":"Attempted coup temporarily removes Hugo Chávez from office; he returns to power.","url":"https://www.everycrsreport.com/reports/R43239.html","country":"Venezuela"},{"date":"2002","title":"UK receives approximately 111,000 asylum seekers, according to contemporaneous UNHCR estimates.","url":"https://www.unhcr.org/uk/news/briefing-notes/new-2002-asylum-statistics-industrialized-countries","country":"UK","note":"UNHCR estimate; UK statistical series use different counting methods."},{"date":"27 MAY 2007","title":"RCTV ceases terrestrial broadcasting after its licence is not renewed.","url":"https://www.everycrsreport.com/reports/R43239.html","country":"Venezuela"},{"date":"02 DEC 2007","title":"Voters reject proposed Venezuelan constitutional reforms.","url":"https://www.everycrsreport.com/reports/R43239.html","country":"Venezuela"},{"date":"01 JAN 2008","title":"Venezuela redenominates its currency: 1 bolívar fuerte equals 1,000 old bolívares.","url":"https://2001-2009.state.gov/e/eeb/ifd/2008/101026.htm","country":"Venezuela"},{"date":"2009–2010","title":"Venezuelan electricity crisis and rolling outages.","url":"https://2009-2017.state.gov/e/eb/rls/othr/ics/2010/138167.htm","country":"Venezuela"},{"date":"2014","title":"Mass anti-government protests in Venezuela and a government crackdown.","url":"https://www.hrw.org/report/2014/05/05/punished-protesting/rights-violations-venezuelas-streets-detention-centers-and","country":"Venezuela"},{"date":"AUG 2015","title":"Venezuela closes parts of its border with Colombia under emergency measures.","url":"https://2021-2025.state.gov/reports/2016-country-reports-on-human-rights-practices/venezuela/","country":"Venezuela / Colombia"},{"date":"2016","title":"Severe food and medicine shortages and worsening economic conditions in Venezuela.","url":"https://www.hrw.org/report/2016/10/24/venezuelas-humanitarian-crisis/severe-medical-and-food-shortages-inadequate-and","country":"Venezuela"},{"date":"JAN 2017","title":"Peru introduces a temporary stay permit for Venezuelan nationals under Supreme Decree No. 002-2017-IN.","url":"https://busquedas.elperuano.pe/dispositivo/NL/1470543-1","country":"Peru"},{"date":"APR–JUL 2017","title":"Renewed mass protests and political crisis in Venezuela.","url":"https://www.ohchr.org/Documents/Countries/VE/HCReportVenezuela_1April-31July2017_EN.pdf","country":"Venezuela"},{"date":"25 AUG 2018","title":"Peru introduces a passport requirement for Venezuelan entrants.","url":"https://andina.pe/ingles/noticia-desde-hoy-venezolanos-solo-podran-ingresar-al-pais-pasaporte-723131.aspx","country":"Peru"},{"date":"08 NOV 2018","title":"UNHCR and IOM announce that Venezuelan refugees and migrants worldwide number three million.","url":"https://www.unhcr.org/news/press/2018/11/5be4192b4/number-refugees-migrants-venezuela-reaches-3-million.html","country":"Global"},{"date":"06 JUL 2020","title":"ICE issues a directive restricting fully online study for F-1 and M-1 students in the United States.","url":"https://woub.org/2020/07/14/ice-agrees-to-rescind-policy-barring-foreign-students-from-online-study-in-the-u-s/","country":"US","note":"Directive was rescinded on 14 July 2020."},{"date":"14 JUL 2020","title":"US government rescinds the 6 July online-study directive following litigation.","url":"https://woub.org/2020/07/14/ice-agrees-to-rescind-policy-barring-foreign-students-from-online-study-in-the-u-s/","country":"US"},{"date":"09 MAR 2021","title":"United States designates Venezuela for Temporary Protected Status (TPS).","url":"https://www.govinfo.gov/content/pkg/FR-2021-03-09/html/2021-04951.htm","country":"US"},{"date":"22 APR 2021","title":"DHS announces special student relief for eligible Venezuelan F-1 students experiencing severe economic hardship.","url":"https://www.federalregister.gov/d/2021-08368","country":"US"},{"date":"28 JUL 2024","title":"Venezuelan presidential election; results disputed.","url":"https://www.cartercenter.org/news/venezuela-073024/","country":"Venezuela"},{"date":"2025","title":"US government moves to terminate Venezuelan TPS designations; litigation follows.","url":"https://www.govinfo.gov/app/details/FR-2025-09-08/2025-17087/summary","country":"US"},{"date":"04 JUN 2025","title":"Presidential Proclamation 10949 restricts entry of Venezuelan nationals in specified visa categories; lawful permanent residents exempt.","url":"https://www.govinfo.gov/content/pkg/FR-2025-06-10/html/2025-10669.htm","country":"US","note":"Effective 9 June 2025; subject to scope and exceptions."},{"country":"Venezuela","date":"2017","title":"Passport-material shortages are reported in Venezuela.","url":"https://travel.state.gov/content/travel/en/us-visas/Visa-Reciprocity-and-Civil-Documents-by-Country/Venezuela.html"}];
+const esc = (v) => String(v??'').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const url = (v) => /^https?:\/\//i.test(v||'') ? v : '';
+const source = (v) => url(v) ? ` <a href="${esc(v)}" target="_blank" rel="noopener noreferrer">Source</a>` : '';
+const months=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const dayEnd=(y,m)=>Date.UTC(y,m+1,0,23,59,59,999);
+// Dates retain the recorded precision of their public references.
+function interval(date){
+  const t=String(date).toUpperCase(); const ys=[...t.matchAll(/(?:19|20)\d{2}/g)].map(x=>+x[0]);
+  if(!ys.length)return null;
+  const y=ys[0], z=ys.at(-1); const ms=[...t.matchAll(/\b(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/g)].map(x=>months.indexOf(x[0]));
+  const d=t.match(/^(\d{1,2})(?:[–-](\d{1,2}))?\s+(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/);
+  const m=ms.length?ms[0]:0, n=ms.length?ms.at(-1):11;
+  return [Date.UTC(y,m,d?+d[1]:1),d&&ms.length===1?Date.UTC(z,n,+(d[2]||d[1]),23,59,59,999):dayEnd(z,n)];
+}
+const inPeriod=(date,now)=>{const d=interval(date);return d&&d[1]>=LEFT&&d[0]<=now;};
+const key=date=>interval(date)?.[0]??0;
+publicRows.sort((a,b)=>key(b.date)-key(a.date));
+const feed=document.getElementById('feed');
+// The existing graduated scale acts as a direct-manipulation timeline.
+let scaleDrag=null;
+feed.addEventListener('pointerdown',e=>{
+ if(scaleDrag||!e.isPrimary||e.button!==0||!e.target.closest('.tick'))return;
+ e.preventDefault();
+ scaleDrag={id:e.pointerId,y:e.clientY,top:feed.scrollTop};
+ feed.classList.add('dragging-scale');
+ feed.setPointerCapture(e.pointerId);
+});
+feed.addEventListener('pointermove',e=>{
+ if(!scaleDrag||e.pointerId!==scaleDrag.id)return;
+ feed.scrollTop=scaleDrag.top+scaleDrag.y-e.clientY;
+});
+function finishScaleDrag(e){
+ if(!scaleDrag||e.pointerId!==scaleDrag.id)return;
+ const position=feed.scrollTop;
+ scaleDrag=null;
+ // Settle on the closest event so exactly two complete rows are visible.
+ const stride=(parseFloat(feed.style.getPropertyValue('--update-height'))||17)+14;
+ feed.scrollTop=Math.round(position/stride)*stride;
+ feed.classList.remove('dragging-scale');
+ if(feed.hasPointerCapture(e.pointerId))feed.releasePointerCapture(e.pointerId);
+}
+feed.addEventListener('pointerup',finishScaleDrag);
+feed.addEventListener('pointercancel',finishScaleDrag);
+feed.addEventListener('lostpointercapture',finishScaleDrag);
+
+function sizeFeed(){
+ const rows=[...feed.children];
+ const previous=Number.parseFloat(feed.style.getPropertyValue('--update-height'))||0;
+ const gap=14, index=previous?Math.round(feed.scrollTop/(previous+gap)):0;
+ feed.style.removeProperty('--update-height');
+ const h=Math.max(17,...rows.map(r=>Math.ceil(r.getBoundingClientRect().height)));
+ feed.style.setProperty('--update-height',h+'px');
+ feed.style.setProperty('--feed-height',(h*2+gap)+'px');
+ if(index)feed.scrollTop=index*(h+gap);
+}
+let feedWidth=0;
+new ResizeObserver(()=>{if(feed.clientWidth!==feedWidth){feedWidth=feed.clientWidth;sizeFeed();}}).observe(feed);
+if(document.fonts)document.fonts.ready.then(sizeFeed);
+let lastDay='';
+function refreshReferences(now){
+ const today=new Date(now).toISOString().slice(0,10);if(today===lastDay)return;lastDay=today;
+ document.getElementById('feed').innerHTML=publicRows.filter(r=>inPeriod(r.date,now)).map(r=>`<div class="row" title="${esc(r.note||'Public reference; source and wording not independently reverified.')}"><span class="tick" aria-hidden="true"><i class="major"></i><i class="minor1"></i><i class="minor2"></i><i class="minor3"></i></span><span class="when">${esc(r.date)}</span><span class="text">· ${esc(r.country)} — ${esc(r.title)}${source(r.url)}</span></div>`).join('');
+ sizeFeed();
+}
+
+// Calendar years/months, followed by whole days, hours, minutes and seconds (UTC).
+const ymd = (a,b) => {
+  if(b<=a)return [0,0,0,0,0,0];
+  const A=new Date(a),B=new Date(b);
+  const atMonth=n=>{
+    const t=new Date(Date.UTC(A.getUTCFullYear(),A.getUTCMonth()+n,1,A.getUTCHours(),A.getUTCMinutes(),A.getUTCSeconds()));
+    const last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();
+    t.setUTCDate(Math.min(A.getUTCDate(),last));return t.getTime();
+  };
+  let m=(B.getUTCFullYear()-A.getUTCFullYear())*12+B.getUTCMonth()-A.getUTCMonth();
+  if(atMonth(m)>b)m--;
+  let seconds=Math.floor((b-atMonth(m))/1000);
+  const d=Math.floor(seconds/86400);seconds%=86400;
+  const h=Math.floor(seconds/3600);seconds%=3600;
+  const min=Math.floor(seconds/60);seconds%=60;
+  return [Math.floor(m/12),m%12,d,h,min,seconds];
+};
+const p2 = (n) => String(n).padStart(2, '0');
+const acc = document.getElementById('acc'), rem = document.getElementById('rem');
+const paintDuration = (el, values) => {
+  const labels = ['YEARS', 'MONTHS', 'DAYS', 'HOURS', 'MIN', 'SEC'];
+  if (el.querySelectorAll('.digit-value').length !== 6) {
+    const fragments = [];
+    values.forEach((_, i) => {
+      if (i) {
+        const colon = document.createElement('span');
+        colon.className = `digit-separator unit-${i}`;
+        colon.textContent = ':';
+        colon.setAttribute('aria-hidden', 'true');
+        fragments.push(colon);
+      }
+      const group = document.createElement('span');
+      group.className = `digit-group unit-${i}`;
+      const number = document.createElement('span');
+      number.className = 'digit-value';
+      const label = document.createElement('span');
+      label.className = 'clockunit';
+      label.textContent = labels[i];
+      group.append(number, label);
+      fragments.push(group);
+    });
+    el.replaceChildren(...fragments);
+  }
+  const numbers = el.querySelectorAll('.digit-value');
+  values.forEach((v, i) => {
+    const next = p2(v);
+    if (numbers[i].textContent !== next) numbers[i].textContent = next;
+  });
+};
+
+const tick = () => {
+  const now = Math.max(LEFT, Math.min(Math.floor(Date.now()/1000)*1000, OATH));
+  const cursor = reversalCursor(now);
+  const a = ymd(LEFT, cursor), r = ymd(RESIDENCE, now);
+  refreshReferences(now);
+  paintDuration(acc, a);
+  paintDuration(rem, r);
+  acc.setAttribute('aria-label', `${a[0]} years, ${a[1]} months, ${a[2]} days, ${a[3]} hours, ${a[4]} minutes, ${a[5]} seconds legible`);
+  rem.setAttribute('aria-label', `${r[0]} years, ${r[1]} months, ${r[2]} days, ${r[3]} hours, ${r[4]} minutes, ${r[5]} seconds outstanding`);
+};
+tick();
+setInterval(tick, 1000);
+
+}
+</script>
+</body>
+</html>
