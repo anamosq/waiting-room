@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Waiting room · Study 34</title>
-<meta name="description" content="Waiting Room: two clocks moving in opposite directions, alongside a chronological field of public political and legislative references. Completed days can be selected for a test purchase.">
+<title>Waiting room · Study 36</title>
+<meta name="description" content="Waiting Room: two clocks moving in opposite directions, alongside a chronological field of public political and legislative references. Completed days can be selected for acquisition.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -23,6 +23,20 @@ button:focus-visible,#feed:focus-visible{outline:2px solid var(--ink);outline-of
 .wrap{padding:clamp(10px,1.6vw,20px) clamp(10px,3.2vw,46px)}
 .card{position:relative;background:var(--card);min-height:calc(100vh - 40px);padding:clamp(24px,3vw,44px) clamp(18px,4.3vw,62px) 28px;display:flex;flex-direction:column}
 .title{font-size:13px}
+/* ABOUT — uses the same type, colors and fine rules as the room. */
+.room-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#openAbout{flex:0 0 auto;border:0;background:transparent;color:var(--soft);padding:0 0 0 10px;min-height:24px;font-size:11px;letter-spacing:.035em}
+#openAbout:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#aboutDialog{width:min(620px,calc(100% - 32px));max-width:none;max-height:90vh;max-height:calc(100dvh - 32px);padding:clamp(20px,4vw,40px);overflow:auto;color:var(--ink);background:var(--card);border:1px solid var(--line);font:13px/1.75 'Plus Jakarta Sans',system-ui,sans-serif;overscroll-behavior:contain}
+#aboutDialog::backdrop{background:rgba(0,0,0,.14)}
+.about-head{display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:22px}
+#aboutTitle{font:500 11px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:.05em;margin:0}
+#closeAbout{border:0;background:transparent;color:var(--soft);padding:0 4px;min-height:28px;font:22px/1 Arial,sans-serif}
+#closeAbout:hover{color:var(--ink)}
+.about-copy p{margin:0 0 17px}
+.about-copy p:last-child{margin-bottom:0}
+@media(max-width:480px){#aboutDialog{font-size:12px;line-height:1.75}.about-head{margin-bottom:16px}.about-copy p{margin-bottom:14px}}
+
 .notice{font-size:11px;color:var(--soft);margin:5px 0 0;line-height:1.5}
 .clocks{flex:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:56px clamp(24px,5vw,100px);padding:56px 0}
 .clock{display:flex;flex-direction:column;align-items:center;gap:22px}
@@ -43,7 +57,7 @@ button:focus-visible,#feed:focus-visible{outline:2px solid var(--ink);outline-of
 </style>
 <div class="wrap">
 <main class="card">
-<div class="title">WAITING ROOM</div>
+<div class="room-heading"><div class="title">WAITING ROOM</div><button id="openAbout" type="button" aria-haspopup="dialog" aria-controls="aboutDialog">ABOUT</button></div>
 <div class="notice">Counting will be discontinued upon acquisition of membership. Termination does not constitute the recovery of time.</div>
 <span class="notice" style="margin-top:4px;font-size:10px">Projected termination date: 01 JUL 2029</span>
 
@@ -121,6 +135,16 @@ button:focus-visible,#feed:focus-visible{outline:2px solid var(--ink);outline-of
 #dayCheckout .checkout-actions a{display:inline-flex;align-items:center;min-height:32px;padding:6px 10px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font:inherit;box-sizing:border-box}
 #dayCheckout .checkout-actions a:hover,#dayCheckout .checkout-actions a:focus-visible{background:var(--ink);color:var(--card)}
 </style>
+<dialog id="aboutDialog" aria-labelledby="aboutTitle">
+  <header class="about-head"><h2 id="aboutTitle">ABOUT</h2><button id="closeAbout" type="button" aria-label="Close about" autofocus>×</button></header>
+  <div class="about-copy">
+    <p>Political membership is administered through time. A person must reside, remain, renew, demonstrate continuity and wait. Yet the time a body spends inhabiting a territory does not necessarily coincide with the time that territory recognizes as having been lived within it.</p>
+    <p>The authority to determine when time begins to count, when it is interrupted and under what conditions it acquires political value introduces a discrepancy between the duration of a life and the portion of it that becomes politically legible.</p>
+    <p>What becomes of the time that fails to count? And to whom does it belong?</p>
+    <p><em>Waiting Room</em> is a computational system that accounts for the time I have spent waiting for the resolution of my political membership since leaving Venezuela in 2002. The system issues receipts through which portions of this time can be acquired by others. Whoever acquires a receipt holds a claim to time that cannot be recovered and becomes a secondary witness to a life that is not their own.</p>
+    <p>The work approaches waiting as a condition through which political authority exercises control over the finite duration of a human life.</p>
+  </div>
+</dialog>
 <section id="days" role="dialog" aria-modal="true" aria-label="Waited time for sale">
 <div class="rhead"><button id="closeD" type="button">← RETURN TO WAITING ROOM</button><div class="dtools"><label style="font-size:11px;color:var(--soft)">GO TO DATE <input id="dayJump" type="date"></label><span id="dayPosition" aria-live="polite"></span></div></div>
 <div class="rlist">
@@ -396,6 +420,20 @@ document.addEventListener('keydown',e=>{
  if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&e.key==='ArrowRight'){e.preventDefault();moveDay(1)}
 });
 
+}
+// Native modal keeps the room and purchase interface inactive until dismissed.
+{
+ const about=document.getElementById('aboutDialog');
+ const open=document.getElementById('openAbout');
+ const close=document.getElementById('closeAbout');
+ open.addEventListener('click',()=>{about.showModal();});
+ close.addEventListener('click',()=>about.close());
+ about.addEventListener('close',()=>open.focus({preventScroll:true}));
+ // Click outside the reading panel to dismiss it, without closing on text selection.
+ let outside=false;
+ about.addEventListener('pointerdown',e=>{outside=e.target===about&&!inside(e);});
+ about.addEventListener('click',e=>{if(outside&&e.target===about&&!inside(e))about.close();outside=false;});
+ function inside(e){const r=about.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;}
 }
 </script>
 </body>
