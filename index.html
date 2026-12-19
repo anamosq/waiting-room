@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Waiting room · Study 31</title>
+<title>Waiting room · Study 34</title>
 <meta name="description" content="Waiting Room: two clocks moving in opposite directions, alongside a chronological field of public political and legislative references. Completed days can be selected for a test purchase.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -72,10 +72,12 @@ button:focus-visible,#feed:focus-visible{outline:2px solid var(--ink);outline-of
 .foot{border-top:1px solid var(--rule);padding-top:22px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
 #openD{font-size:13px;padding:6px 40px}
 @media(max-width:600px){#openD{padding:6px 18px}}
+.bal{display:flex;align-items:baseline;gap:14px;font-size:10px;color:var(--soft)}
+#bal{font-size:clamp(13px,1.15vw,16px);font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
 .row a{color:inherit}
 </style>
 <div id="feed" tabindex="0" aria-label="Dated public references, newest first. Scroll or drag the graduated scale for more."></div>
-<div class="foot"><button id="openD" aria-haspopup="dialog" aria-controls="days">WAITED TIME FOR SALE</button></div>
+<div class="foot"><button id="openD" aria-haspopup="dialog" aria-controls="days">WAITED TIME FOR SALE</button><div class="bal"><span>BALANCE</span><span id="bal" title="Aggregate recorded costs and losses; individual records withheld.">$143,117</span></div></div>
 <style>
 .rhead{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:16px}
 .rhead button{border:0;background:none;padding:6px 0;font-size:11px;letter-spacing:.02em;color:var(--soft);text-align:left}
@@ -107,7 +109,6 @@ button:focus-visible,#feed:focus-visible{outline:2px solid var(--ink);outline-of
 #dayPosition{font-size:11px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
 #dayPaper .buy{margin-top:4px;font:inherit;font-size:11px;letter-spacing:.06em;padding:8px 12px;border:1px solid var(--ink);background:none;cursor:pointer}
 #dayPaper .buy:disabled{opacity:.45;cursor:default}
-#dayPaper .sold{font-weight:700;letter-spacing:.08em}
 #dayPaper .purchase-note{font-size:10px;color:var(--soft);margin-top:0}
 #dayCheckout{width:min(390px,calc(100% - 32px));max-height:90vh;overflow:auto;padding:24px;background:var(--card);color:var(--ink);border:1px solid var(--line);font:11px/1.6 'Courier New',monospace}
 #dayCheckout::backdrop{background:rgba(0,0,0,.12)}
@@ -117,7 +118,8 @@ button:focus-visible,#feed:focus-visible{outline:2px solid var(--ink);outline-of
 #dayCheckout button:hover{border-color:var(--ink)}
 #dayCheckout .checkout-head button{border:0;font:20px/1 Arial,sans-serif;padding:0 4px}
 #dayCheckout .checkout-actions{display:flex;gap:8px;flex-wrap:wrap}
-#dayCheckout .checkout-actions button:first-child{border-color:var(--ink)}
+#dayCheckout .checkout-actions a{display:inline-flex;align-items:center;min-height:32px;padding:6px 10px;border:1px solid var(--ink);color:var(--ink);text-decoration:none;font:inherit;box-sizing:border-box}
+#dayCheckout .checkout-actions a:hover,#dayCheckout .checkout-actions a:focus-visible{background:var(--ink);color:var(--card)}
 </style>
 <section id="days" role="dialog" aria-modal="true" aria-label="Waited time for sale">
 <div class="rhead"><button id="closeD" type="button">← RETURN TO WAITING ROOM</button><div class="dtools"><label style="font-size:11px;color:var(--soft)">GO TO DATE <input id="dayJump" type="date"></label><span id="dayPosition" aria-live="polite"></span></div></div>
@@ -277,8 +279,27 @@ setInterval(tick, 1000);
 
 const $=id=>document.getElementById(id);
 const DAY=86400000;
-const PUBLIC_DAY_PRICE=138;
-const TEST_KEY='waiting-room-study31-test-purchases-v1';
+// Aggregated status-related expenses only; no individual expense records.
+const STATUS_COSTS = [4153,0,1546,3343,18079];
+const YEAR = 365.25 * DAY;
+const BASELINES = [
+ {label:'2002–2005 · United Kingdom',from:LEFT,to:Date.UTC(2005,6,1),annual:0,net:1,basis:'No benchmark earnings assigned during the period of study.'},
+ {label:'2005–2008 · United Kingdom',from:Date.UTC(2005,6,1),to:Date.UTC(2008,0,1),annual:56280,net:0.80,basis:'UK graduate median pay: £42,000 (England, 2024), converted at $1.34 per £. Estimated take-home share: 80%.'},
+ {label:'2008–2015 · Venezuela',from:Date.UTC(2008,0,1),to:Date.UTC(2016,0,1),annual:56280,net:0.80,basis:'UK graduate median pay benchmark retained: £42,000, estimated take-home share 80%.'},
+ {label:'2016–2017 · Peru',from:Date.UTC(2016,0,1),to:Date.UTC(2018,0,1),annual:11961,net:0.86,basis:'Average pay of university-educated workers in Peru: S/3,388.90 per month (INEI, Oct 2025–Sep 2026), at S/3.4 per $. Estimated take-home share: 86%.'},
+ {label:'2018–now · United States',from:Date.UTC(2018,0,1),to:Infinity,annual:99280,net:0.79,basis:'US architects median pay: $99,280 (BLS, May 2025). Estimated take-home share: 79%.'}
+];
+function priceParts(now=Date.now()){
+ const t=Math.max(LEFT,Math.min(now,OATH));
+ const n=completedDays(t);
+ const income=BASELINES.map(b=>b.annual*b.net*Math.max(0,Math.min(b.to,t)-b.from)/YEAR);
+ const amount=income.map((v,i)=>v+STATUS_COSTS[i]);
+ const total=amount.reduce((a,b)=>a+b,0);
+ return {n,income,amount,total,price:n?total/n:0};
+}
+const STRIPE_PAYMENT_LINK='https://buy.stripe.com/14AeVferM6zP3Jdd948Ra01';
+// Keep this amount synchronized with the live Stripe Payment Link.
+const STRIPE_PRICE_USD=138;
 const dayStart=k=>LEFT+k*DAY;
 const completedDays=now=>Math.max(0,Math.floor((Math.min(now,OATH)-LEFT)/DAY));
 const dayId=k=>'WT–'+String(k+1).padStart(5,'0');
@@ -286,18 +307,12 @@ const dayLabel=k=>{const d=new Date(dayStart(k)+DAY/2);return String(d.getUTCDat
 const dayISO=k=>new Date(dayStart(k)+DAY/2).toISOString().slice(0,10);
 const money=n=>'$'+n.toLocaleString('en-US');
 const moneyC=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const testPurchases=Object.create(null);
-try{
- const saved=JSON.parse(localStorage.getItem(TEST_KEY)||'{}');
- if(saved&&typeof saved==='object'&&!Array.isArray(saved))for(const [id,r] of Object.entries(saved)){
-  const k=Number(id.match(/^WT–(\d{5,})$/)?.[1])-1;
-  if(Number.isInteger(k)&&k>=0&&k<completedDays(Date.now())&&id===dayId(k)&&r&&r.id===id&&typeof r.issued==='string'&&Number.isFinite(Date.parse(r.issued))&&r.price===PUBLIC_DAY_PRICE)
-   testPurchases[id]={id,date:dayLabel(k),price:PUBLIC_DAY_PRICE,issued:r.issued};
- }
-}catch(e){}
-function persistTestPurchases(){try{localStorage.setItem(TEST_KEY,JSON.stringify(testPurchases));return true}catch(e){return false}}
-function download(text,name,mime){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-let dayIndex=null;
+function stripeURL(k){
+ const u=new URL(STRIPE_PAYMENT_LINK);
+ u.searchParams.set('client_reference_id',dayId(k).replace('–','-')+'_'+dayISO(k));
+ return u.href;
+}
+let dayIndex=null,displayedQuote=null;
 const dayPaper=$('dayPaper'),prevDay=$('prevDay'),nextDay=$('nextDay');
 const daysPanel=$('days'),openD=$('openD'),closeD=$('closeD'),checkout=$('dayCheckout'),checkoutBody=$('checkoutBody');
 function inForce(k){
@@ -305,55 +320,59 @@ function inForce(k){
  return publicRows.filter(r=>{const d=interval(r.date);return d&&d[0]<=end}).slice(0,3);
 }
 function renderDay(){
- const n=completedDays(Date.now());
- if(!n){dayPaper.innerHTML='<article class="slip">No completed day of waiting yet.</article>';$('dayPosition').textContent='0 / 0';prevDay.disabled=nextDay.disabled=true;$('dayJump').disabled=true;return}
+ const pp=priceParts(),n=pp.n;
+ if(!n){displayedQuote=null;dayPaper.innerHTML='<article class="slip">No completed day of waiting yet.</article>';$('dayPosition').textContent='0 / 0';prevDay.disabled=nextDay.disabled=true;$('dayJump').disabled=true;return}
  $('dayJump').disabled=false;
  if(dayIndex===null||dayIndex>=n)dayIndex=n-1;
- const k=dayIndex,id=dayId(k),test=testPurchases[id];
+ const k=dayIndex,id=dayId(k),p=Math.round(pp.price);
+ displayedQuote={id,date:dayLabel(k),price:p,k};
  const refs=inForce(k).map(r=>`<div>${esc(r.date)} · ${esc(r.country)} — ${esc(r.title)}${source(r.url)}</div>`).join('');
- const buy=test?`<button class="buy" type="button" data-id="${esc(id)}">VIEW TEST PURCHASE</button><div class="purchase-note">Test purchase · no payment collected.</div>`:
- `<button class="buy" type="button" data-id="${esc(id)}">BUY THIS DAY · ${money(PUBLIC_DAY_PRICE)}</button><div class="purchase-note">Checkout preview · no payment collected.</div>`;
+ const ready=p===STRIPE_PRICE_USD;
+ const buy=`<button class="buy" type="button" data-id="${esc(id)}"${ready?'':' disabled'}>BUY THIS DAY · ${money(p)}</button><div class="purchase-note">${ready?'Secure checkout through Stripe. Applicable tax may be added.':'Calculated price has changed. Checkout is paused until the Stripe price is updated.'}</div>`;
  dayPaper.innerHTML=`<article class="slip"><div><span class="cap">${esc(id)}</span><h3>One day of waiting</h3><span>${esc(dayLabel(k))}</span></div>
  <div class="sec"><div class="li"><span>Time waited</span><span>24:00:00</span></div><div class="li"><span>Day of wait</span><span>${(k+1).toLocaleString('en-US')} of ${n.toLocaleString('en-US')}</span></div></div>
  ${refs?`<div class="sec"><span class="cap">PUBLIC REFERENCES</span>${refs}</div>`:''}
- <div class="tot"><span>PRICE</span><span>${money(PUBLIC_DAY_PRICE)}</span></div>
- <div class="sec"><span class="cap">METHOD OF CALCULATION</span><div class="note">Value assigned to time, plus costs imposed by political status, divided by the number of days waited. The public edition displays a quoted price; the underlying account is withheld.</div></div>
+ <div class="tot"><span>PRICE</span><span>${money(p)}</span></div>
+ <div class="sec"><span class="cap">METHOD OF CALCULATION</span>
+ ${BASELINES.map((b,i)=>`<div class="li"><span>${esc(b.label)}</span><span>${money(Math.round(pp.amount[i]))}</span></div><div class="note">Estimated take-home pay plus aggregate costs imposed by political status. ${esc(b.basis)}</div>`).join('')}
+ <div class="li"><span>Estimated value of time</span><span>${money(Math.round(pp.income.reduce((a,b)=>a+b,0)))}</span></div>
+ <div class="li"><span>Aggregate status-related costs</span><span>${money(STATUS_COSTS.reduce((a,b)=>a+b,0))}</span></div>
+ <div class="li"><span>Total</span><span>${money(Math.round(pp.total))}</span></div>
+ <div class="li"><span>Days waited to date</span><span>÷ ${n.toLocaleString('en-US')}</span></div>
+ <div class="note">Value assigned to time, plus costs imposed by political status, divided by the number of days waited. Estimated values are in today's dollars; benchmark inputs are retained from the original study. Individual expenses and actual earnings are not published. Price is recalculated as time passes.</div></div>
  <div class="note">Purchase of this day does not constitute the recovery of time.</div>${buy}</article>`;
  $('dayPosition').textContent=`DAY ${(k+1).toLocaleString('en-US')} / ${n.toLocaleString('en-US')}`;
  $('dayJump').value=dayISO(k);$('dayJump').min=dayISO(0);$('dayJump').max=dayISO(n-1);
  prevDay.disabled=k===0;nextDay.disabled=k===n-1;
 }
 let quote=null;
-function showCheckout(record,complete=false,saved=true){
- $('checkoutTitle').textContent=complete?'PURCHASE RECEIPT':'PURCHASE OF WAITED TIME';
+function showCheckout(record){
  checkoutBody.innerHTML=`<article class="slip">
  <div><span class="cap">${esc(record.id)}</span><h3>One day of waiting</h3><span>${esc(record.date)}</span></div>
- <div class="sec"><div class="li"><span>Time</span><span>24:00:00</span></div>${complete?`<div class="li"><span>Issued</span><span>${esc(record.issued.slice(0,10))}</span></div>`:''}</div>
- <div class="tot"><span>${complete?'TEST PURCHASE':'PRICE'}</span><span>${moneyC(record.price)}</span></div>
+ <div class="sec"><div class="li"><span>Time</span><span>24:00:00</span></div></div>
+ <div class="tot"><span>PRICE</span><span>${moneyC(record.price)}</span></div>
  <div class="note">Purchase of this day does not constitute the recovery of time.</div>
- <div class="sec"><span class="cap">${complete?'TEST ONLY — NO PAYMENT COLLECTED':'CHECKOUT PREVIEW'}</span><div class="note">${complete?(saved?'Recorded on this device only. No money or ownership was transferred.':'Browser storage unavailable; retained until the page closes.'):'Payment processing is not connected. You can test the purchase and receipt without being charged.'}</div></div>
- <div class="checkout-actions">${complete?'<button type="button" data-action="download">SAVE TEST RECEIPT</button><button type="button" data-action="reset">RESET TEST PURCHASE</button>':'<button type="button" data-action="confirm">CONFIRM TEST PURCHASE</button><button type="button" data-action="cancel">CANCEL</button>'}</div>
+ <div class="note">Payment is processed by Stripe. Applicable tax may be added. A day is not reserved and its artwork receipt is not issued automatically by this site.</div>
+ <div class="checkout-actions"><a data-action="pay" href="${esc(stripeURL(record.k))}" target="_blank" rel="noopener noreferrer">CONTINUE TO STRIPE</a><button type="button" data-action="cancel">CANCEL</button></div>
  </article>`;
 }
 function openCheckout(id){
  const k=dayIndex,n=completedDays(Date.now());
  if(k===null||k<0||k>=n||dayId(k)!==id)return;
- quote=testPurchases[id]||{id,date:dayLabel(k),price:PUBLIC_DAY_PRICE};
- showCheckout(quote,!!testPurchases[id]);checkout.showModal();
+ renderDay();
+ if(!displayedQuote||displayedQuote.id!==id||displayedQuote.price!==STRIPE_PRICE_USD)return;
+ quote={...displayedQuote};
+ showCheckout(quote);checkout.showModal();
 }
 dayPaper.addEventListener('click',e=>{const b=e.target.closest('.buy');if(b&&!b.disabled)openCheckout(b.dataset.id)});
 $('checkoutClose').onclick=()=>checkout.close();
 checkout.addEventListener('close',()=>{quote=null;renderDay();dayPaper.querySelector('.buy')?.focus({preventScroll:true})});
 checkoutBody.addEventListener('click',e=>{
- const action=e.target.closest('button')?.dataset.action;if(!action||!quote)return;
+ const action=e.target.closest('[data-action]')?.dataset.action;
  if(action==='cancel'){checkout.close();return}
- if(action==='confirm'){
-  if(!testPurchases[quote.id])testPurchases[quote.id]={...quote,issued:new Date().toISOString()};
-  quote=testPurchases[quote.id];const saved=persistTestPurchases();renderDay();showCheckout(quote,true,saved);
- }else if(action==='download'){
-  const r=testPurchases[quote.id];if(!r)return;
-  download(['WAITING ROOM','TEST PURCHASE RECEIPT — NO PAYMENT COLLECTED',r.id,'One day of waiting',r.date,'Time: 24:00:00','Test price: '+moneyC(r.price),'Issued: '+r.issued,'Purchase of this day does not constitute the recovery of time.','No money or ownership was transferred.'].join('\n'),r.id+'-test-receipt.txt','text/plain;charset=utf-8');
- }else if(action==='reset'){delete testPurchases[quote.id];persistTestPurchases();checkout.close()}
+ if(action==='pay'&&(!quote||Math.round(priceParts().price)!==STRIPE_PRICE_USD)){
+  e.preventDefault();checkout.close();renderDay();
+ }
 });
 function moveDay(d){const n=completedDays(Date.now()),k=dayIndex+d;if(k<0||k>=n)return;dayIndex=k;renderDay()}
 prevDay.addEventListener('click',()=>moveDay(-1));nextDay.addEventListener('click',()=>moveDay(1));
@@ -361,6 +380,8 @@ $('dayJump').addEventListener('change',e=>{const t=Date.parse(e.target.value+'T1
 const daysBackground=[...daysPanel.parentElement.children].filter(el=>el!==daysPanel&&el.tagName!=='STYLE');
 function setDays(o){if(o)renderDay();daysPanel.classList.toggle('open',o);openD.setAttribute('aria-expanded',String(o));daysBackground.forEach(el=>el.inert=o);(o?closeD:openD).focus({preventScroll:true})}
 openD.setAttribute('aria-expanded','false');openD.addEventListener('click',()=>setDays(true));closeD.addEventListener('click',()=>setDays(false));
+let pricedDay=completedDays(Date.now());
+setInterval(()=>{const n=completedDays(Date.now());if(n!==pricedDay){const latest=dayIndex===pricedDay-1;pricedDay=n;if(latest)dayIndex=n-1;if(daysPanel.classList.contains('open')&&!checkout.open)renderDay()}},1000);
 document.addEventListener('keydown',e=>{
  if(!daysPanel.classList.contains('open')||checkout.open)return;
  if(e.key==='Escape'){e.preventDefault();setDays(false);return}
